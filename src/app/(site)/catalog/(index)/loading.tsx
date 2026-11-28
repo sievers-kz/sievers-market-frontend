@@ -1,8 +1,8 @@
 import { Container } from "@/components/layout/container";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Число подкатегорий-заглушек в колонках: разная длина, чтобы колонки не выглядели таблицей. */
-const COLUMN_LINES = [3, 5, 4, 6] as const;
+/** Подкатегории-заглушки в блоках категорий (10 блоков = два ряда на `xl`); длина разная, как в данных. */
+const BLOCK_LINES = [3, 5, 7, 3, 7, 4, 5, 4, 3, 4] as const;
 const MOBILE_ROWS = 6;
 
 export default function CatalogIndexLoading() {
@@ -13,9 +13,10 @@ export default function CatalogIndexLoading() {
         <Skeleton className="h-8 w-32 lg:h-9" />
 
         <div className="rounded-2xl bg-card p-4 md:p-8">
-          <div className="hidden grid-cols-2 gap-8 md:grid lg:grid-cols-4">
-            {COLUMN_LINES.map((lines, column) => (
-              <div key={column} className={column >= 2 ? "hidden flex-col gap-2 lg:flex" : "flex flex-col gap-2"}>
+          {/* Та же сетка, что у CatalogIndexGrid. */}
+          <div className="hidden grid-cols-2 items-start gap-x-6 gap-y-10 md:grid lg:grid-cols-4 xl:grid-cols-5">
+            {BLOCK_LINES.map((lines, block) => (
+              <div key={block} className="flex min-w-0 flex-col gap-2">
                 <Skeleton className="h-6 w-3/4" />
                 {Array.from({ length: lines }, (_, line) => (
                   <Skeleton key={line} className="h-5 w-1/2" />

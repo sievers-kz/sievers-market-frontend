@@ -1,7 +1,7 @@
 import type { CatalogMenuTree } from "@/components/layout/catalog-menu-tree";
 
 import { CatalogIndexAccordion } from "./catalog-index-accordion";
-import { CatalogIndexColumns } from "./catalog-index-columns";
+import { CatalogIndexGrid } from "./catalog-index-grid";
 
 interface CatalogIndexViewProps {
   /** Рубрики, в которых есть категории; `null` — дерево не загрузилось. */
@@ -9,8 +9,8 @@ interface CatalogIndexViewProps {
 }
 
 /**
- * Белый блок страницы «Каталог»: с `md` колонки категорий, ниже аккордеон. Одна рубрика — без
- * её названия; несколько — `h2` над каждой группой.
+ * Белый блок страницы «Каталог»: с `md` сетка категорий (своя у каждой рубрики), ниже аккордеон.
+ * Одна рубрика — без её названия; несколько — `h2` над каждой группой.
  */
 export function CatalogIndexView({ rubrics }: CatalogIndexViewProps) {
   return (
@@ -26,10 +26,10 @@ export function CatalogIndexView({ rubrics }: CatalogIndexViewProps) {
               rubrics.length > 1 ? (
                 <section key={rubric.id} className="flex flex-col gap-4">
                   <h2 className="text-lg font-semibold">{rubric.name}</h2>
-                  <CatalogIndexColumns categories={rubric.categories} headingLevel="h3" />
+                  <CatalogIndexGrid categories={rubric.categories} headingLevel="h3" />
                 </section>
               ) : (
-                <CatalogIndexColumns key={rubric.id} categories={rubric.categories} headingLevel="h2" />
+                <CatalogIndexGrid key={rubric.id} categories={rubric.categories} headingLevel="h2" />
               ),
             )}
           </div>

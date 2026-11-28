@@ -3,6 +3,8 @@
  * из спецификации; меняются правкой этого файла.
  */
 
+import { CATALOG_INDEX_HREF } from "@/components/layout/catalog-menu-tree";
+
 export const ABOUT_METADATA = {
   title: "О нас",
   description:
@@ -40,6 +42,7 @@ export const ABOUT_AUDIENCE = {
     title: "Покупателям",
     text: "Ищите технику, оборудование и другие товары для агробизнеса по рубрикам, фильтрам и цене. Связывайтесь с организацией напрямую по контактам из объявления.",
     linkLabel: "Смотреть каталог",
+    href: CATALOG_INDEX_HREF,
   },
   sellers: {
     title: "Организациям",

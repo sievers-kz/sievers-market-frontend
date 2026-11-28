@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 import { FreshListings } from "@/components/home/fresh-listings";
-import { heroChips, HERO_CATALOG_RUBRIC, rubricHref } from "@/components/home/home-rubrics";
+import { HomeCategoriesSection } from "@/components/home/home-categories-section";
 import { HomeHero } from "@/components/home/home-hero";
+import { heroChips } from "@/components/home/home-rubrics";
 import { HomeMapSection } from "@/components/home/home-map-section";
-import { HomeRubricsSection } from "@/components/home/home-rubrics-section";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { getCategoryTree } from "@/lib/api";
 import type { CategoryTree } from "@/lib/api/catalog";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
 };
 
-/** Ошибка дерева не роняет главную: рубрики становятся заглушками, кнопка каталога и чипы скрываются. */
+/** Ошибка дерева не роняет главную: блока «Категории техники» и чипов hero нет. */
 async function loadCategoryTree(): Promise<CategoryTree | null> {
   try {
     return await getCategoryTree();
@@ -43,8 +43,8 @@ export default async function HomePage() {
 
   return (
     <main className="flex-1">
-      <HomeHero catalogHref={rubricHref(tree, HERO_CATALOG_RUBRIC)} chips={heroChips(tree)} />
-      <HomeRubricsSection tree={tree} />
+      <HomeHero chips={heroChips(tree)} />
+      <HomeCategoriesSection tree={tree} />
       <FreshListings />
       <HomeMapSection />
       <HowItWorks />

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { CATALOG_INDEX_HREF } from "@/components/layout/catalog-menu-tree";
 import { PostListingButton } from "@/components/layout/post-listing-button";
 import { cn } from "@/lib/utils";
 
@@ -9,8 +10,6 @@ import { HeroLines } from "./hero-lines";
 import { HeroSearch } from "./hero-search";
 
 interface HomeHeroProps {
-  /** Первая категория рубрики «Техника» (`HERO_CATALOG_RUBRIC`); `null` — кнопки каталога нет. */
-  catalogHref: string | null;
   chips: readonly { label: string; href: string }[];
 }
 
@@ -21,7 +20,7 @@ const OUTLINE_LINK_CLASS =
  * Hero главной (`docs/pages/home.md`, раздел 1). Десктоп (`xl`+) раскладывается по холсту 1440
  * от центра, чтобы совпадать с вершиной V в SVG; ниже `xl` одна колонка.
  */
-export function HomeHero({ catalogHref, chips }: HomeHeroProps) {
+export function HomeHero({ chips }: HomeHeroProps) {
   return (
     <section className="relative overflow-hidden bg-hero">
       {/* Десктоп */}
@@ -40,12 +39,10 @@ export function HomeHero({ catalogHref, chips }: HomeHeroProps) {
             <p className="mt-2 text-base text-foreground/80">
               Техника и оборудование от организаций со всей страны
             </p>
-            {catalogHref && (
-              <Link href={catalogHref} className={cn(OUTLINE_LINK_CLASS, "mt-4")}>
-                Смотреть каталог
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            )}
+            <Link href={CATALOG_INDEX_HREF} className={cn(OUTLINE_LINK_CLASS, "mt-4")}>
+              Смотреть каталог
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
           </div>
 
           <div className="absolute top-[176px] right-[176px] flex w-[400px] flex-col items-end text-right">
@@ -85,12 +82,10 @@ export function HomeHero({ catalogHref, chips }: HomeHeroProps) {
             </div>
           )}
           <div className="mt-6 grid grid-cols-2 gap-2">
-            {catalogHref && (
-              <Link href={catalogHref} className={cn(OUTLINE_LINK_CLASS, "px-4")}>
-                Каталог
-              </Link>
-            )}
-            <PostListingButton variant="primary" className={catalogHref ? undefined : "col-span-2"} />
+            <Link href={CATALOG_INDEX_HREF} className={cn(OUTLINE_LINK_CLASS, "px-4")}>
+              Каталог
+            </Link>
+            <PostListingButton variant="primary" />
           </div>
         </div>
       </div>

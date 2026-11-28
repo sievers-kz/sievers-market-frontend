@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: SitemapEntry[] = [
     { url: SITE_URL },
+    { url: `${SITE_URL}/catalog` },
     { url: `${SITE_URL}/organizations` },
     { url: `${SITE_URL}/about` },
     { url: `${SITE_URL}/support` },

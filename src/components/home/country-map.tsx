@@ -7,24 +7,26 @@ import { cn } from "@/lib/utils";
  * считаться из него (отдельная задача).
  */
 export const MAP_CITIES = [
-  { name: "Астана", x: 485.5, y: 136.5, r: 10, pulse: true },
-  { name: "Алматы", x: 588.7, y: 363.9, r: 10, pulse: true },
-  { name: "Шымкент", x: 451.0, y: 391.2, r: 8, pulse: true },
-  { name: "Караганда", x: 517.0, y: 175.8, r: 7, pulse: true },
-  { name: "Костанай", x: 337.7, y: 78.2, r: 6, pulse: true },
-  { name: "Актобе", x: 216.9, y: 161.5, r: 6, pulse: true },
-  { name: "Павлодар", x: 590.0, y: 104.0, r: 5, pulse: false },
-  { name: "Уральск", x: 107.5, y: 135.6, r: 4, pulse: false },
-  { name: "Атырау", x: 116.9, y: 253.3, r: 5, pulse: false },
-  { name: "Актау", x: 103.7, y: 352.4, r: 4, pulse: false },
-  { name: "Семей", x: 651.0, y: 158.6, r: 4, pulse: false },
-  { name: "Усть-Каменогорск", x: 696.3, y: 170.9, r: 5, pulse: false },
-  { name: "Тараз", x: 484.9, y: 374.0, r: 4, pulse: false },
-  { name: "Кызылорда", x: 373.6, y: 318.0, r: 4, pulse: false },
-  { name: "Петропавловск", x: 441.5, y: 29.4, r: 4, pulse: false },
-  { name: "Кокшетау", x: 447.2, y: 75.3, r: 4, pulse: false },
-  { name: "Жезказган", x: 415.1, y: 233.2, r: 3, pulse: false },
-  { name: "Талдыкорган", x: 617.0, y: 313.6, r: 4, pulse: false },
+  { name: "Астана", x: 485.5, y: 136.5, r: 10 },
+  { name: "Алматы", x: 588.7, y: 363.9, r: 10 },
+  { name: "Шымкент", x: 451.0, y: 391.2, r: 8 },
+  { name: "Караганда", x: 517.0, y: 175.8, r: 7 },
+  { name: "Костанай", x: 337.7, y: 78.2, r: 6 },
+  { name: "Актобе", x: 216.9, y: 161.5, r: 6 },
+  { name: "Павлодар", x: 590.0, y: 104.0, r: 5 },
+  { name: "Уральск", x: 107.5, y: 135.6, r: 4 },
+  { name: "Атырау", x: 116.9, y: 253.3, r: 5 },
+  { name: "Актау", x: 103.7, y: 352.4, r: 4 },
+  { name: "Семей", x: 651.0, y: 158.6, r: 4 },
+  { name: "Усть-Каменогорск", x: 696.3, y: 170.9, r: 5 },
+  { name: "Тараз", x: 484.9, y: 374.0, r: 4 },
+  { name: "Кызылорда", x: 373.6, y: 318.0, r: 4 },
+  { name: "Петропавловск", x: 441.5, y: 29.4, r: 4 },
+  { name: "Кокшетау", x: 447.2, y: 75.3, r: 4 },
+  { name: "Жезказган", x: 415.1, y: 233.2, r: 3 },
+  { name: "Талдыкорган", x: 617.0, y: 313.6, r: 4 },
+  { name: "Туркестан", x: 425.7, y: 362.7, r: 4 },
+  { name: "Конаев", x: 591.9, y: 346.3, r: 3 },
 ] as const;
 
 /** Пути из `docs/pages/home-assets/kz-map.svg` без изменений: силуэт страны. */
@@ -38,6 +40,8 @@ const KZ_BORDERS_PATH =
 /** Пульсирующее кольцо: 3.2 с, старт со сдвигом `i × 0.5 с`. */
 const PULSE_SECONDS = 3.2;
 const PULSE_STEP_SECONDS = 0.5;
+/** Старт кольца смещается по кругу из шести шагов (0…2.5 с), чтобы последние точки не ждали по 9 с. */
+const PULSE_GROUP_SIZE = 6;
 
 /**
  * Декоративная карта Казахстана для главной (`docs/pages/home.md`, раздел 4). Не интерактивная.
@@ -55,36 +59,34 @@ export function CountryMap({ className }: { className?: string }) {
       <path d={KZ_SILHOUETTE_PATH} fill="#D5E0DC" fillRule="evenodd" />
       <path d={KZ_BORDERS_PATH} fill="#fff" fillRule="nonzero" />
       {MAP_CITIES.map((city, i) => {
-        const begin = city.pulse ? `${i * PULSE_STEP_SECONDS}s` : undefined;
+        const begin = `${(i % PULSE_GROUP_SIZE) * PULSE_STEP_SECONDS}s`;
         return (
           <g key={city.name}>
             <circle cx={city.x} cy={city.y} r={2.6 * city.r} className="fill-primary" opacity={0.14} />
-            {begin !== undefined && (
-              <circle
-                cx={city.x}
-                cy={city.y}
-                r={city.r}
-                fill="none"
-                strokeWidth={1.5}
-                opacity={0}
-                className="hero-flow stroke-primary"
-              >
-                <animate
-                  attributeName="r"
-                  values={`${city.r};${3.4 * city.r}`}
-                  dur={`${PULSE_SECONDS}s`}
-                  begin={begin}
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="opacity"
-                  values="0.6;0"
-                  dur={`${PULSE_SECONDS}s`}
-                  begin={begin}
-                  repeatCount="indefinite"
-                />
-              </circle>
-            )}
+            <circle
+              cx={city.x}
+              cy={city.y}
+              r={city.r}
+              fill="none"
+              strokeWidth={1.5}
+              opacity={0}
+              className="hero-flow stroke-primary"
+            >
+              <animate
+                attributeName="r"
+                values={`${city.r};${3.4 * city.r}`}
+                dur={`${PULSE_SECONDS}s`}
+                begin={begin}
+                repeatCount="indefinite"
+              />
+              <animate
+                attributeName="opacity"
+                values="0.6;0"
+                dur={`${PULSE_SECONDS}s`}
+                begin={begin}
+                repeatCount="indefinite"
+              />
+            </circle>
             <circle
               cx={city.x}
               cy={city.y}

@@ -1,6 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+import { CATALOG_INDEX_HREF } from "@/components/layout/catalog-menu-tree";
+
 interface ListingBreadcrumbsProps {
   categoryId: string;
   categoryName: string;
@@ -11,8 +13,8 @@ interface ListingBreadcrumbsProps {
 const LINK_CLASS = "hover:text-primary";
 
 /**
- * Главная / Каталог / категория / подкатегория. Рубрики в ответе нет. «Каталог» — текст:
- * своей страницы у него ещё нет. Подкатегория — ссылка на каталог категории с выбранной
+ * Главная / Каталог / категория / подкатегория. Рубрики в ответе нет. «Каталог» ведёт на общую
+ * страницу каталога. Подкатегория — ссылка на каталог категории с выбранной
  * подкатегорией (текущая страница — само объявление).
  */
 export function ListingBreadcrumbs({
@@ -34,7 +36,9 @@ export function ListingBreadcrumbs({
         </li>
         <li className="flex items-center gap-1">
           <ChevronRight className="size-4" aria-hidden />
-          <span>Каталог</span>
+          <Link href={CATALOG_INDEX_HREF} className={LINK_CLASS}>
+            Каталог
+          </Link>
         </li>
         <li className="flex items-center gap-1">
           <ChevronRight className="size-4" aria-hidden />

@@ -2,11 +2,13 @@ import Link from "next/link";
 
 import { CONTACT_EMAIL, CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL } from "@/lib/site";
 
+import { CATALOG_INDEX_HREF } from "./catalog-menu-tree";
 import { Container } from "./container";
 import { SiteLogo } from "./site-logo";
 
-/** Разделы футера. «Каталога» нет: общей страницы `/catalog` без id нет. */
+/** Разделы футера. */
 const FOOTER_LINKS = [
+  { href: CATALOG_INDEX_HREF, label: "Каталог" },
   { href: "/organizations", label: "Организации" },
   { href: "/about", label: "О нас" },
   { href: "/support", label: "Поддержка" },

@@ -36,6 +36,9 @@ export function toCatalogMenuTree(tree: CategoryTree): CatalogMenuTree {
   }));
 }
 
+/** Общая страница каталога: все рубрики, категории и подкатегории (`docs/pages/catalog-index.md`). */
+export const CATALOG_INDEX_HREF = "/catalog";
+
 /** Ссылка на страницу категории. У рубрики своей страницы нет. */
 export function catalogCategoryHref(categoryId: string): string {
   return buildCatalogHref(categoryScope(categoryId), { page: 1, view: "grid" });

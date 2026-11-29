@@ -2,12 +2,16 @@ import { Container } from "@/components/layout/container";
 
 import { CountryMap } from "./country-map";
 import { HomeSectionTitle } from "./home-section-title";
+import { loadMapCityCounts } from "./map-city-counts";
 
 /**
- * «Объявления по всему Казахстану»: декоративная карта без цифр и кнопок.
- * С `lg` белая карточка в две колонки, на телефоне без карточки.
+ * «Объявления по всему Казахстану»: карта, где пульсируют города с объявлениями; подсказка
+ * с количеством и переход на поиск по городу. С `lg` белая карточка в две колонки, на телефоне
+ * без карточки.
  */
-export function HomeMapSection() {
+export async function HomeMapSection() {
+  const counts = await loadMapCityCounts();
+
   return (
     <section className="py-10 md:py-16">
       <Container>
@@ -18,7 +22,7 @@ export function HomeMapSection() {
               Покупайте и продавайте технику в любом регионе страны.
             </p>
           </div>
-          <CountryMap className="min-w-0 flex-1" />
+          <CountryMap className="min-w-0 flex-1" counts={counts} />
         </div>
       </Container>
     </section>

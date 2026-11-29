@@ -196,12 +196,22 @@ function CityTooltip({
       style={{ left: `${(city.x / MAP_WIDTH) * 100}%`, top: `${(city.y / MAP_HEIGHT) * 100}%` }}
       onPointerLeave={(event) => event.pointerType === "mouse" && onClose()}
       className={cn(
-        "absolute z-10 flex -translate-y-[calc(100%+16px)] flex-col gap-1 rounded-lg border bg-card px-4 py-2 text-sm whitespace-nowrap shadow-md",
+        "absolute z-10 flex -translate-y-[calc(100%+24px)] flex-col gap-1 rounded-lg border bg-card px-4 py-2 text-sm whitespace-nowrap shadow-md",
         align === "center" && "-translate-x-1/2",
         align === "left" && "-translate-x-6",
         align === "right" && "-translate-x-[calc(100%-24px)]",
       )}
     >
+      {/* Хвостик к точке: повёрнутый квадрат с границей снизу и справа, кончик над точкой. */}
+      <span
+        aria-hidden
+        className={cn(
+          "absolute -bottom-2 -z-10 size-4 rotate-45 border-r border-b bg-card",
+          align === "center" && "left-1/2 -translate-x-1/2",
+          align === "left" && "left-4",
+          align === "right" && "right-4",
+        )}
+      />
       <span className="font-semibold">{city.name}</span>
       {city.href && city.count ? (
         <Link

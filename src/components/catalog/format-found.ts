@@ -7,8 +7,12 @@ const FORMS: Record<string, string> = {
   other: "объявления",
 };
 
+/** «1 объявление», «3 объявления», «12 объявлений». */
+export function formatListingCount(total: number): string {
+  return `${new Intl.NumberFormat("ru-RU").format(total)} ${FORMS[plural.select(total)]}`;
+}
+
 /** «Найдено 1 объявление», «Найдено 3 объявления», «Найдено 12 объявлений». */
 export function formatFound(total: number): string {
-  const count = new Intl.NumberFormat("ru-RU").format(total);
-  return `Найдено ${count} ${FORMS[plural.select(total)]}`;
+  return `Найдено ${formatListingCount(total)}`;
 }

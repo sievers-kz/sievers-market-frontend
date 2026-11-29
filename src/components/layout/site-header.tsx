@@ -8,6 +8,7 @@ import { HeaderSearchOverlay } from "./header-search-overlay";
 import { HeaderUserBlock } from "./header-user-block";
 import { PostListingButton } from "./post-listing-button";
 import { SiteLogo } from "./site-logo";
+import { StickyHeader } from "./sticky-header";
 
 /**
  * Шапка сайта. Сама не читает cookie: пользователя загружает клиентский
@@ -26,8 +27,9 @@ export async function SiteHeader() {
   }
 
   return (
-    // `relative z-50`: от шапки позиционируются панель каталога и поле поиска, и она выше затемнения поиска.
-    <header className="relative z-50 border-b bg-background">
+    // `sticky` (тоже позиционирование): от шапки позиционируются панель каталога и поле поиска;
+    // `z-50` выше затемнения поиска. Ниже `lg` прячется при прокрутке вниз (`StickyHeader`).
+    <StickyHeader>
       {/* С `lg` сетка 1fr auto 1fr: разделы точно по центру страницы. */}
       <Container className="flex items-center gap-4 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <div className="flex min-w-0 items-center">
@@ -41,6 +43,6 @@ export async function SiteHeader() {
           <HeaderMobileMenu tree={tree} className="lg:hidden" />
         </div>
       </Container>
-    </header>
+    </StickyHeader>
   );
 }

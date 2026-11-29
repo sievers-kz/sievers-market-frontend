@@ -180,7 +180,7 @@ export function ListingCreateFlow({
         cityName={previewCity}
         organizationName={previewOrganization}
         subcategoryName={previewSubcategory}
-        className="hidden lg:sticky lg:top-8 lg:flex"
+        className="hidden lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:flex"
       />
     </div>
   );

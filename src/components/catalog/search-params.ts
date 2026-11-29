@@ -4,27 +4,37 @@ export type CatalogView = "grid" | "list";
 
 /**
  * Сортировка из URL. Без неё у каталога «Сначала новые» (`newest` в URL каталога не пишем),
- * у поиска «По релевантности» (там `newest` обычное значение).
+ * у поиска с текстом «По релевантности» (там `newest` обычное значение). Поиск без текста
+ * (только город) ведёт себя как каталог: релевантности нет, по умолчанию новые.
  */
 export type CatalogSort = ListingSearchSort;
 
 const SEARCH_SORTS = ["newest", "price_asc", "price_desc"] as const satisfies readonly CatalogSort[];
 
 /**
- * Откуда список: категория каталога (`/catalog/<id>`) или поиск по тексту (`/search?q=`).
+ * Откуда список: категория каталога (`/catalog/<id>`) или поиск (`/search?q=`).
  * От области зависят адрес ссылок, запрос и порядок по умолчанию.
+ * У поиска текст необязателен: `/search?city=<id>` открывается без `q` (вход с карты главной).
  */
 export type CatalogScope =
   | { kind: "category"; categoryId: string }
-  | { kind: "search"; text: string };
+  | { kind: "search"; text?: string };
 
 export function categoryScope(categoryId: string): CatalogScope {
   return { kind: "category", categoryId };
 }
 
-/** Допустимые значения `sort` в URL области: у каталога `newest` и есть «без сортировки». */
-export function scopeSorts(kind: CatalogScope["kind"]): readonly CatalogSort[] {
-  return kind === "search" ? SEARCH_SORTS : SEARCH_SORTS.filter((sort) => sort !== "newest");
+/** Есть ли порядок «По релевантности»: только у поиска с текстом. */
+export function hasRelevanceSort(scope: CatalogScope): boolean {
+  return scope.kind === "search" && scope.text !== undefined;
+}
+
+/**
+ * Допустимые значения `sort` в URL: без релевантности `newest` и есть «без сортировки»,
+ * поэтому его в URL не пишем.
+ */
+export function scopeSorts(relevance: boolean): readonly CatalogSort[] {
+  return relevance ? SEARCH_SORTS : SEARCH_SORTS.filter((sort) => sort !== "newest");
 }
 
 /** Префикс параметров атрибутов: `f.condition=used`, `f.brand=<uuid>`. */
@@ -58,6 +68,8 @@ export interface CatalogFilters {
 }
 
 export interface CatalogParams extends CatalogFilters {
+  /** Категория внутри поиска (`category=`). У каталога категория в пути, здесь не используется. */
+  categoryId?: string;
   subcategoryId?: string;
   page: number;
   view: CatalogView;
@@ -105,8 +117,8 @@ export function orderRange(min: number | undefined, max: number | undefined): Nu
   return { min, max };
 }
 
-function parseSort(value: string | undefined, kind: CatalogScope["kind"]): CatalogSort | undefined {
-  return scopeSorts(kind).find((sort) => sort === value);
+function parseSort(value: string | undefined, relevance: boolean): CatalogSort | undefined {
+  return scopeSorts(relevance).find((sort) => sort === value);
 }
 
 /** Длина `q`: бэкенд её не ограничивает, но длинная строка ломает заголовок и адрес. */
@@ -119,20 +131,19 @@ export function parseSearchText(value: string | string[] | undefined): string | 
 }
 
 /**
- * Разбор адреса каталога: `subcategory`, `page`, `view`, `price_min`, `price_max`, `city`,
+ * Разбор адреса каталога: `category`, `subcategory`, `page`, `view`, `price_min`, `price_max`, `city`,
  * `sort`, `f.<ключ>`, `f.<ключ>.min`, `f.<ключ>.max`. Некорректные значения молча отбрасываются (или заменяются значениями
  * по умолчанию). Атрибуты здесь проверяются только по форме: допустимые ключи и значения
  * знает `getSubcategoryFilters`, их отсекает `sanitizeCatalogParams` на странице.
- * `kind` решает, какие значения `sort` допустимы (`scopeSorts`). Текст поиска (`q`) разбирает
- * `parseSearchText`.
+ * `relevance` решает, какие значения `sort` допустимы (`scopeSorts`). Текст поиска (`q`)
+ * разбирает `parseSearchText`. `category` нужен только поиску; есть ли такая категория,
+ * проверяет страница по дереву каталога.
  */
-export function parseCatalogParams(
-  searchParams: RawSearchParams,
-  kind: CatalogScope["kind"] = "category",
-): CatalogParams {
+export function parseCatalogParams(searchParams: RawSearchParams, relevance = false): CatalogParams {
   const rawPage = Number(first(searchParams.page));
   const rawSubcategory = first(searchParams.subcategory);
   const rawCity = first(searchParams.city);
+  const rawCategory = first(searchParams.category);
 
   let priceMin = parsePrice(first(searchParams.price_min));
   let priceMax = parsePrice(first(searchParams.price_max));
@@ -165,6 +176,7 @@ export function parseCatalogParams(
   }
 
   return {
+    categoryId: isUuid(rawCategory) ? rawCategory : undefined,
     // Подкатегорию по форме не проверяем: чужой id даёт 404 на странице, как раньше.
     subcategoryId: rawSubcategory || undefined,
     page: Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1,
@@ -172,7 +184,7 @@ export function parseCatalogParams(
     priceMin,
     priceMax,
     cityId: isUuid(rawCity) ? rawCity : undefined,
-    sort: parseSort(first(searchParams.sort), kind),
+    sort: parseSort(first(searchParams.sort), relevance),
     attributes,
     ranges,
   };
@@ -194,9 +206,32 @@ export function needsCatalogSearch(params: CatalogFilters): boolean {
   return hasCatalogFilters(params) || params.sort !== undefined;
 }
 
-/** Без цены, города, атрибутов, диапазонов и сортировки, на первой странице; подкатегория и вид остаются. */
-export function resetCatalogFilters(params: CatalogParams): CatalogParams {
-  return { subcategoryId: params.subcategoryId, page: 1, view: params.view };
+/**
+ * Без цены, города, атрибутов, диапазонов и сортировки, на первой странице; раздел (категория
+ * поиска, подкатегория) и вид остаются. У поиска без текста остаётся и город: без `q` и `city`
+ * страницы поиска нет.
+ */
+export function resetCatalogFilters(params: CatalogParams, scope?: CatalogScope): CatalogParams {
+  const keepCity = scope?.kind === "search" && scope.text === undefined;
+  return {
+    categoryId: params.categoryId,
+    subcategoryId: params.subcategoryId,
+    cityId: keepCity ? params.cityId : undefined,
+    page: 1,
+    view: params.view,
+  };
+}
+
+/**
+ * Другой раздел поиска (категория и подкатегория, обе `undefined` = «Все результаты»):
+ * атрибуты, диапазоны и страница сбрасываются; текст, цена, город, сортировка и вид остаются.
+ */
+export function withSection(
+  params: CatalogParams,
+  categoryId: string | undefined,
+  subcategoryId: string | undefined,
+): CatalogParams {
+  return { ...params, categoryId, subcategoryId, attributes: undefined, ranges: undefined, page: 1 };
 }
 
 /** Другая подкатегория: атрибуты и диапазоны сбрасываются (у неё свои), цена, город и сортировка остаются. */
@@ -210,7 +245,8 @@ export function withSubcategory(params: CatalogParams, subcategoryId: string | u
  */
 export function buildCatalogHref(scope: CatalogScope, params: CatalogParams): string {
   const query = new URLSearchParams();
-  if (scope.kind === "search") query.set("q", scope.text);
+  if (scope.kind === "search" && scope.text) query.set("q", scope.text);
+  if (scope.kind === "search" && params.categoryId) query.set("category", params.categoryId);
   if (params.subcategoryId) query.set("subcategory", params.subcategoryId);
   if (params.priceMin !== undefined) query.set("price_min", String(params.priceMin));
   if (params.priceMax !== undefined) query.set("price_max", String(params.priceMax));

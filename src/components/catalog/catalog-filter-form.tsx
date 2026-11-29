@@ -41,6 +41,8 @@ export interface CatalogFilterFormProps {
   cities: readonly CityOption[] | null;
   /** `null`: подкатегория не выбрана или фильтры не загрузились. */
   fields: readonly FilterField[] | null;
+  /** Над карточками фильтров, в той же прокрутке (дерево разделов поиска в диалоге). */
+  before?: ReactNode;
   /** Вызывается после перехода по «Показать» или «Сбросить» (диалог на телефоне закрывается). */
   onNavigate?: () => void;
   /** Классы обёртки карточек и блока кнопок: в диалоге карточки прокручиваются, кнопки снизу. */
@@ -143,6 +145,7 @@ export function CatalogFilterForm({
   params,
   cities,
   fields,
+  before,
   onNavigate,
   fieldsClassName,
   actionsClassName,
@@ -211,7 +214,7 @@ export function CatalogFilterForm({
 
   function handleReset() {
     if (hasCatalogFilters(appliedFilters)) {
-      navigate(resetCatalogFilters(params));
+      navigate(resetCatalogFilters(params, scope));
       return;
     }
     // В URL фильтров нет, изменена только форма: очищаем её без перехода.
@@ -225,6 +228,7 @@ export function CatalogFilterForm({
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" aria-label="Фильтры">
       <div className={cn("flex flex-col gap-4", fieldsClassName)}>
+        {before}
         <Accordion
           type="multiple"
           value={openCards}

@@ -163,6 +163,39 @@ export interface FilterChip {
   label: string;
   /** Параметры без этого фильтра (страница 1). */
   params: CatalogParams;
+  /**
+   * Чип раздела поиска: только ниже `lg`, где нет дерева разделов. Не фильтр: не входит
+   * в счётчик кнопки «Фильтры» и не включает «Сбросить фильтры».
+   */
+  mobileOnly?: boolean;
+}
+
+/** Выбранный раздел поиска с названиями из дерева каталога. */
+export interface SearchSection {
+  category?: { id: string; name: string };
+  subcategory?: { id: string; name: string };
+}
+
+/** Чип раздела поиска: крестик поднимает на уровень выше (подкатегория → категория → все). */
+export function getSectionChip(params: CatalogParams, section: SearchSection): FilterChip | null {
+  const base: CatalogParams = { ...params, attributes: undefined, ranges: undefined, page: 1 };
+  if (section.subcategory) {
+    return {
+      id: "section",
+      label: section.subcategory.name,
+      params: { ...base, subcategoryId: undefined },
+      mobileOnly: true,
+    };
+  }
+  if (section.category) {
+    return {
+      id: "section",
+      label: section.category.name,
+      params: { ...base, categoryId: undefined, subcategoryId: undefined },
+      mobileOnly: true,
+    };
+  }
+  return null;
 }
 
 /** Выбранные фильтры чипами: цена, город, атрибуты и диапазоны в порядке полей. Подкатегория и сортировка не чипы. */

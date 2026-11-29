@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal, XIcon } from "lucide-react";
-import { useState } from "react";
+import { createContext, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,13 +15,21 @@ import { useCloseOnNavigation } from "@/hooks/use-close-on-navigation";
 
 import { CatalogFilterForm, type CatalogFilterFormProps } from "./catalog-filter-form";
 
-interface CatalogFiltersDialogProps extends Omit<CatalogFilterFormProps, "onNavigate"> {
+/**
+ * Закрыть диалог «Фильтры» после перехода. Ссылки внутри диалога (дерево разделов поиска)
+ * меняют только `?…`, а `useCloseOnNavigation` такой переход не видит.
+ */
+export const FiltersDialogNavigateContext = createContext<(() => void) | null>(null);
+
+interface CatalogFiltersDialogProps extends Omit<CatalogFilterFormProps, "onNavigate" | "before"> {
   /** Число выбранных фильтров (как чипов): «Фильтры · 3». */
   count: number;
+  /** Над карточками фильтров, в той же прокрутке: дерево разделов поиска. */
+  sections?: ReactNode;
 }
 
 /** Ниже `lg`: кнопка «Фильтры» открывает ту же форму во весь экран; «Показать» применяет и закрывает. */
-export function CatalogFiltersDialog({ count, ...formProps }: CatalogFiltersDialogProps) {
+export function CatalogFiltersDialog({ count, sections, ...formProps }: CatalogFiltersDialogProps) {
   const [open, setOpen] = useState(false);
   useCloseOnNavigation(setOpen);
 
@@ -46,12 +54,15 @@ export function CatalogFiltersDialog({ count, ...formProps }: CatalogFiltersDial
             </Button>
           </DialogClose>
         </div>
-        <CatalogFilterForm
-          {...formProps}
-          onNavigate={() => setOpen(false)}
-          fieldsClassName="min-h-0 flex-1 overflow-y-auto bg-muted p-4"
-          actionsClassName="shrink-0 rounded-none border-t"
-        />
+        <FiltersDialogNavigateContext value={() => setOpen(false)}>
+          <CatalogFilterForm
+            {...formProps}
+            before={sections}
+            onNavigate={() => setOpen(false)}
+            fieldsClassName="min-h-0 flex-1 overflow-y-auto bg-muted p-4"
+            actionsClassName="shrink-0 rounded-none border-t"
+          />
+        </FiltersDialogNavigateContext>
       </DialogContent>
     </Dialog>
   );

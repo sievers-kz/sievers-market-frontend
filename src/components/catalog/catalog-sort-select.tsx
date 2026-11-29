@@ -12,6 +12,7 @@ import {
 
 import {
   buildCatalogHref,
+  hasRelevanceSort,
   scopeSorts,
   type CatalogParams,
   type CatalogScope,
@@ -27,11 +28,7 @@ const SORT_LABELS: Record<CatalogSort, string> = {
   price_desc: "Сначала дороже",
 };
 
-/** Подпись порядка по умолчанию (без `sort` в URL). */
-const DEFAULT_LABELS: Record<CatalogScope["kind"], string> = {
-  category: SORT_LABELS.newest,
-  search: "По релевантности",
-};
+const RELEVANCE_LABEL = "По релевантности";
 
 interface CatalogSortSelectProps {
   scope: CatalogScope;
@@ -40,14 +37,15 @@ interface CatalogSortSelectProps {
 
 /**
  * Сортировка сразу пишет URL (страница 1). Первый пункт — порядок по умолчанию, без параметра:
- * в каталоге «Сначала новые», в поиске «По релевантности» (бэкенд без `sort` при тексте
- * сортирует по релевантности).
+ * в каталоге и в поиске без текста «Сначала новые», в поиске с текстом «По релевантности»
+ * (бэкенд без `sort` при тексте сортирует по релевантности, без текста сначала новые).
  */
 export function CatalogSortSelect({ scope, params }: CatalogSortSelectProps) {
   const router = useRouter();
-  const sorts = scopeSorts(scope.kind);
+  const relevance = hasRelevanceSort(scope);
+  const sorts = scopeSorts(relevance);
   const options = [
-    { value: DEFAULT_VALUE, label: DEFAULT_LABELS[scope.kind] },
+    { value: DEFAULT_VALUE, label: relevance ? RELEVANCE_LABEL : SORT_LABELS.newest },
     ...sorts.map((sort) => ({ value: sort, label: SORT_LABELS[sort] })),
   ];
 

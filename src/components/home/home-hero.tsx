@@ -74,7 +74,8 @@ export function HomeHero({ chips }: HomeHeroProps) {
             <br />
             напрямую
           </h1>
-          <div aria-hidden="true" className="h-[168px]" />
+          {/* Под V: высота согласована с `HeroLines` (SVG сдвинут на 8 px вниз). */}
+          <div aria-hidden="true" className="h-[176px]" />
           <HeroSearch size="mobile" />
           {chips.length > 0 && (
             <div className="scrollbar-none -mx-4 mt-4 overflow-x-auto px-4">

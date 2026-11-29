@@ -3,8 +3,12 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Линии hero главной: перенос `docs/pages/home-assets/hero-desktop.svg` (`xl`+) и `hero-mobile.svg` (ниже `xl`)
- * без изменения чисел, только имена атрибутов в camelCase. Цвета зашиты в SVG как в эталоне.
+ * Линии hero главной. Десктоп (`xl`+): перенос `docs/pages/home-assets/hero-desktop.svg` без изменения
+ * чисел, только имена атрибутов в camelCase. Телефон (ниже `xl`): с 29 ноября 2026 не по `hero-mobile.svg`,
+ * а уменьшенная версия десктопа: 7 параллельных линий разной длины с угасающими концами, гребёнки,
+ * обрывки, станции, сетка-подложка, кольца и ось у вершины. Линии посчитаны как параллельные смещения
+ * основной (`M-10 150 H80 L195 250 L310 150 H400`) на −20…+22 px. SVG сдвинут на 8 px вниз от верха
+ * блока, чтобы верхние линии не прилипали к заголовку. Цвета зашиты в SVG как в эталоне.
  * Идентификаторы с префиксом из `useId()`: на странице два экземпляра (десктоп и телефон).
  * Отличия от спецификации: SVG в натуральную ширину (1440 / 390) по центру, а не `w-full`, иначе
  * `slice` растягивает его шире холста и вершина V уезжает от поля поиска (1920, планшет);
@@ -23,17 +27,35 @@ export function HeroLines({ variant, className }: { variant: "desktop" | "mobile
         focusable="false"
         viewBox="0 0 390 340"
         preserveAspectRatio="xMidYMin slice"
-        className={cn("pointer-events-none absolute top-0 left-1/2 h-[340px] w-[390px] -translate-x-1/2", className)}
+        className={cn("pointer-events-none absolute top-2 left-1/2 h-[340px] w-[390px] -translate-x-1/2", className)}
       >
-        <defs><path id={`${p}mp`} d="M-10 150 H80 L195 250 L310 150 H400"/>
-        <linearGradient id={`${p}mfade`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#EDF2F0" stopOpacity="1"/><stop offset=".08" stopColor="#EDF2F0" stopOpacity="0"/><stop offset=".92" stopColor="#EDF2F0" stopOpacity="0"/><stop offset="1" stopColor="#EDF2F0" stopOpacity="1"/></linearGradient></defs>
-        <path d="M-10 150 H80 L195 250 L310 150 H400" transform="translate(0 -8)" fill="none" stroke="#A9B8B1" strokeWidth="1.2" strokeOpacity="1" strokeLinejoin="round"/><path d="M-10 150 H80 L195 250 L310 150 H400" transform="translate(0 -4)" fill="none" stroke="#6F8A7E" strokeWidth="1.2" strokeOpacity="0.8" strokeLinejoin="round"/><path d="M-10 150 H80 L195 250 L310 150 H400" transform="translate(0 0)" fill="none" stroke="#0B5C47" strokeWidth="2.5" strokeOpacity="1" strokeLinejoin="round"/><path d="M-10 150 H80 L195 250 L310 150 H400" transform="translate(0 4)" fill="none" stroke="#6F8A7E" strokeWidth="1.2" strokeOpacity="0.8" strokeLinejoin="round" strokeDasharray="3 4"/><path d="M-10 150 H80 L195 250 L310 150 H400" transform="translate(0 8)" fill="none" stroke="#A9B8B1" strokeWidth="1.2" strokeOpacity="1" strokeLinejoin="round"/>
-        <rect x="0" y="130" width="390" height="140" fill={`url(#${p}mfade)`}/>
-        <path d="M195 250 V296" stroke="#0B5C47" strokeWidth="2"/>
-        <circle cx="195" cy="250" r="15" fill="none" stroke="#0B5C47" strokeOpacity=".25"/>
-        <circle cx="195" cy="250" r="5" fill="#0B5C47"/>
-        <circle className="hero-flow" r="3.2" fill="#fff" opacity="0" stroke="#0B5C47" strokeWidth="1.4"><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href={`#${p}mp`}/></animateMotion><animate attributeName="opacity" values="0;1;1;0" dur="9s" repeatCount="indefinite"/></circle>
-        <circle className="hero-flow" r="3.2" fill="#fff" opacity="0" stroke="#6F8A7E" strokeWidth="1.4"><animateMotion dur="12s" begin="4s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href={`#${p}mp`}/></animateMotion><animate attributeName="opacity" values="0;1;1;0" dur="12s" begin="4s" repeatCount="indefinite"/></circle>
+        <defs>
+        <linearGradient id={`${p}mg0`} gradientUnits="userSpaceOnUse" x1="72" y1="0" x2="318" y2="0"><stop offset="0" stopColor="#A9B8B1" stopOpacity="0"/><stop offset="0.18" stopColor="#A9B8B1"/><stop offset="0.82" stopColor="#A9B8B1"/><stop offset="1" stopColor="#A9B8B1" stopOpacity="0"/></linearGradient><linearGradient id={`${p}mg1`} gradientUnits="userSpaceOnUse" x1="34" y1="0" x2="372" y2="0"><stop offset="0" stopColor="#6F8A7E" stopOpacity="0"/><stop offset="0.18" stopColor="#6F8A7E"/><stop offset="0.82" stopColor="#6F8A7E"/><stop offset="1" stopColor="#6F8A7E" stopOpacity="0"/></linearGradient><linearGradient id={`${p}mg2`} gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="384" y2="0"><stop offset="0" stopColor="#0B5C47" stopOpacity="0"/><stop offset="0.18" stopColor="#0B5C47"/><stop offset="0.82" stopColor="#0B5C47"/><stop offset="1" stopColor="#0B5C47" stopOpacity="0"/></linearGradient><linearGradient id={`${p}mg3`} gradientUnits="userSpaceOnUse" x1="-10" y1="0" x2="400" y2="0"><stop offset="0" stopColor="#0B5C47" stopOpacity="0"/><stop offset="0.18" stopColor="#0B5C47"/><stop offset="0.82" stopColor="#0B5C47"/><stop offset="1" stopColor="#0B5C47" stopOpacity="0"/></linearGradient><linearGradient id={`${p}mg4`} gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="356" y2="0"><stop offset="0" stopColor="#A9B8B1" stopOpacity="0"/><stop offset="0.18" stopColor="#A9B8B1"/><stop offset="0.82" stopColor="#A9B8B1"/><stop offset="1" stopColor="#A9B8B1" stopOpacity="0"/></linearGradient><linearGradient id={`${p}mg5`} gradientUnits="userSpaceOnUse" x1="-4" y1="0" x2="394" y2="0"><stop offset="0" stopColor="#6F8A7E" stopOpacity="0"/><stop offset="0.18" stopColor="#6F8A7E"/><stop offset="0.82" stopColor="#6F8A7E"/><stop offset="1" stopColor="#6F8A7E" stopOpacity="0"/></linearGradient><linearGradient id={`${p}mg6`} gradientUnits="userSpaceOnUse" x1="48" y1="0" x2="338" y2="0"><stop offset="0" stopColor="#A9B8B1" stopOpacity="0"/><stop offset="0.18" stopColor="#A9B8B1"/><stop offset="0.82" stopColor="#A9B8B1"/><stop offset="1" stopColor="#A9B8B1" stopOpacity="0"/></linearGradient>
+        <linearGradient id={`${p}mfade`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#EDF2F0" stopOpacity="1"/><stop offset=".06" stopColor="#EDF2F0" stopOpacity="0"/><stop offset=".94" stopColor="#EDF2F0" stopOpacity="0"/><stop offset="1" stopColor="#EDF2F0" stopOpacity="1"/></linearGradient>
+        <pattern id={`${p}mdots`} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="0.8" fill="#1B2B26" fillOpacity="0.2"/></pattern>
+        <radialGradient id={`${p}mvg`} gradientUnits="userSpaceOnUse" cx="195" cy="210" r="230" gradientTransform="translate(195 210) scale(1 0.7) translate(-195 -210)"><stop offset="0" stopColor="#fff"/><stop offset="0.55" stopColor="#fff" stopOpacity="0.8"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient>
+        <mask id={`${p}mvm`} maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="340"><rect width="390" height="340" fill={`url(#${p}mvg)`}/></mask>
+        </defs>
+        {/* сетка-подложка, как у десктопа */}
+        <g mask={`url(#${p}mvm)`}>
+        <rect width="390" height="340" fill={`url(#${p}mdots)`}/>
+        <g stroke="#1B2B26" strokeOpacity="0.1" strokeWidth="1" fill="none"><path d="M35 0 V340"/><path d="M115 0 V340"/><path d="M275 0 V340"/><path d="M355 0 V340"/><path d="M0 90 H390"/><path d="M0 330 H390"/></g>
+        <rect x="31" y="86" width="8" height="8" fill="#C2CCC7"/><rect x="351" y="86" width="8" height="8" fill="#C2CCC7"/>
+        </g>
+        {/* ось и кольца у вершины */}
+        <path d="M195 120 V250" stroke="#1B2B26" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 4" fill="none"/>
+        <path d="M120 250 H280" stroke="#1B2B26" strokeOpacity="0.25" strokeWidth="1" strokeDasharray="10 4 2 4" fill="none"/>
+        <path d="M222 250 H262" stroke="#6F8A7E" strokeOpacity="0.75" strokeWidth="2" fill="none"/>
+        <circle cx="262" cy="250" r="3.5" fill="#4C6A5C"/>
+        <g fill="none" stroke="#8A9A6A" strokeOpacity="0.5" strokeWidth="0.9"><circle cx="195" cy="250" r="16"/><circle cx="195" cy="250" r="26"/><path d="M195 212 V288 M157 250 H233"/></g>
+        {/* линии V: параллельные, разной длины, концы гаснут */}
+        <path d="M72 129.6 L87.6 129.6 L195 223 L302.4 129.6 L318 129.6" fill="none" stroke={`url(#${p}mg0)`} strokeWidth="1.0" strokeLinejoin="miter"/><path d="M34 137.2 L84.8 137.2 L195 233.1 L305.2 137.2 L372 137.2" fill="none" stroke={`url(#${p}mg1)`} strokeWidth="1.0" strokeLinejoin="miter" strokeDasharray="1.5 3"/><path d="M8 144.1 L82.2 144.1 L195 242.1 L307.8 144.1 L384 144.1" fill="none" stroke={`url(#${p}mg2)`} strokeWidth="2.0" strokeLinejoin="miter"/><path id={`${p}mp`} d="M-10 150 L80 150 L195 250 L310 150 L400 150" fill="none" stroke={`url(#${p}mg3)`} strokeWidth="2.5" strokeLinejoin="miter"/><path d="M18 157.7 L77.1 157.7 L195 260.1 L312.9 157.6 L356 157.7" fill="none" stroke={`url(#${p}mg4)`} strokeWidth="1.0" strokeLinejoin="miter"/><path d="M-4 164.4 L74.6 164.4 L195 269.1 L315.4 164.4 L394 164.4" fill="none" stroke={`url(#${p}mg5)`} strokeWidth="1.2" strokeLinejoin="miter" strokeDasharray="5 3"/><path d="M48 172.1 L71.7 172.1 L195 279.3 L318.3 172.1 L338 172.1" fill="none" stroke={`url(#${p}mg6)`} strokeWidth="1.0" strokeLinejoin="miter"/>
+        <path d="M10 133.2 V141.2 M13.5 133.2 V141.2 M17 133.2 V141.2 M20.5 133.2 V141.2 M24 133.2 V141.2 M27.5 133.2 V141.2" stroke="#6F8A7E" strokeOpacity="0.55" strokeWidth="1" fill="none"/><path d="M362 153.7 V161.7 M365.5 153.7 V161.7 M369 153.7 V161.7 M372.5 153.7 V161.7 M376 153.7 V161.7 M379.5 153.7 V161.7" stroke="#A9B8B1" strokeOpacity="0.55" strokeWidth="1" fill="none"/><path d="M324 125.6 V133.6 M327.5 125.6 V133.6 M331 125.6 V133.6 M334.5 125.6 V133.6 M338 125.6 V133.6 M341.5 125.6 V133.6" stroke="#A9B8B1" strokeOpacity="0.55" strokeWidth="1" fill="none"/><path d="M6 168.1 V176.1 M9.5 168.1 V176.1 M13 168.1 V176.1 M16.5 168.1 V176.1 M20 168.1 V176.1 M23.5 168.1 V176.1" stroke="#A9B8B1" strokeOpacity="0.55" strokeWidth="1" fill="none"/><path d="M30 129.6 h14 M49 129.6 h3 M56 129.6 h3" stroke="#A9B8B1" strokeOpacity="0.6" strokeWidth="1" fill="none"/><path d="M348 172.1 h14 M367 172.1 h3 M374 172.1 h3" stroke="#A9B8B1" strokeOpacity="0.6" strokeWidth="1" fill="none"/><circle cx="52" cy="137.2" r="2.6" fill="#EDF2F0" stroke="#6F8A7E" strokeWidth="1.3"/><circle cx="352" cy="164.4" r="2.6" fill="#EDF2F0" stroke="#6F8A7E" strokeWidth="1.3"/><circle cx="290" cy="129.6" r="2.6" fill="#EDF2F0" stroke="#A9B8B1" strokeWidth="1.3"/><circle cx="70" cy="172.1" r="2.6" fill="#EDF2F0" stroke="#A9B8B1" strokeWidth="1.3"/>
+        <rect x="0" y="100" width="390" height="200" fill={`url(#${p}mfade)`}/>
+        <path d="M195 279.3 V300" stroke="#0B5C47" strokeOpacity="0.55" strokeWidth="1.6"/>
+        <circle cx="195" cy="250" r="5" fill="#3C5A4B"/>
+        <circle className="hero-flow" r="3.2" fill="#EDF2F0" opacity="0" stroke="#0B5C47" strokeWidth="1.4"><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href={`#${p}mp`}/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="9s" repeatCount="indefinite"/></circle>
+        <circle className="hero-flow" r="3.2" fill="#EDF2F0" opacity="0" stroke="#6F8A7E" strokeWidth="1.4"><animateMotion dur="12s" begin="4s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href={`#${p}mp`}/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="12s" begin="4s" repeatCount="indefinite"/></circle>
       </svg>
     );
   }

@@ -1,13 +1,8 @@
 import { AboutAudienceCard } from "./about-audience-card";
 import { ABOUT_AUDIENCE } from "./about-labels";
 
-interface AboutAudienceProps {
-  /** Та же ссылка, что у «Смотреть каталог» на главной; `null` — ссылки нет. */
-  catalogHref: string | null;
-}
-
 /** Блок 3 «Для кого»: две карточки, колонка на телефоне и ряд с `md`. */
-export function AboutAudience({ catalogHref }: AboutAudienceProps) {
+export function AboutAudience() {
   const { buyers, sellers } = ABOUT_AUDIENCE;
 
   return (
@@ -18,7 +13,7 @@ export function AboutAudience({ catalogHref }: AboutAudienceProps) {
       <AboutAudienceCard
         title={buyers.title}
         text={buyers.text}
-        link={catalogHref ? { label: buyers.linkLabel, href: catalogHref } : null}
+        link={{ label: buyers.linkLabel, href: buyers.href }}
       />
       <AboutAudienceCard
         title={sellers.title}

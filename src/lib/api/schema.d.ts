@@ -1300,6 +1300,12 @@ export interface paths {
          *     релевантности, без `text` сначала новые. `page` от 1, `limit` от 1 до 50.
          *
          *     На странице может прийти меньше `limit` карточек, если объявление стало неактивным после индексации.
+         *
+         *     `facets`: сколько объявлений в каждой категории (`categories`), подкатегории (`subcategories`) и городе
+         *     (`cities`): id → количество, значения без объявлений отсутствуют. Учитываются `text`, `city_id`,
+         *     цена и ограничение тенге; `category_id`, `subcategory_id`, `attributes` и `attribute_ranges`
+         *     не учитываются, чтобы соседние разделы не обнулялись. Поэтому при выбранном разделе числа в `facets`
+         *     не обязаны совпадать с `total`. `cities` тоже считается с учётом выбранного `city_id`.
          */
         post: operations["searchListing"];
         delete?: never;
@@ -2530,6 +2536,36 @@ export interface components {
             name: string;
             /** Categories */
             categories: components["schemas"]["CategoryResponse"][];
+        };
+        /**
+         * SearchFacets
+         * @description Сколько объявлений в каждой категории, подкатегории и городе: id → количество. Нулей нет.
+         */
+        SearchFacets: {
+            /** Categories */
+            categories: {
+                [key: string]: number;
+            };
+            /** Subcategories */
+            subcategories: {
+                [key: string]: number;
+            };
+            /** Cities */
+            cities: {
+                [key: string]: number;
+            };
+        };
+        /** SearchListingsResponse */
+        SearchListingsResponse: {
+            /** Items */
+            items: components["schemas"]["ListingCardResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Pages */
+            pages: number;
+            facets: components["schemas"]["SearchFacets"];
         };
         /** SubcategoryAttributeResponse */
         SubcategoryAttributeResponse: {
@@ -5383,7 +5419,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResponse_ListingCardResponse_"];
+                    "application/json": components["schemas"]["SearchListingsResponse"];
                 };
             };
             /** @description Unprocessable Entity */

@@ -96,7 +96,7 @@ export function ListingSpecs({ groups, className }: ListingSpecsProps) {
       tabIndex={-1}
       aria-labelledby="listing-specs-title"
       className={cn(
-        "flex scroll-mt-8 flex-col gap-4 rounded-2xl bg-card p-6 outline-none",
+        "flex scroll-mt-8 flex-col lg:scroll-mt-[calc(var(--header-height)+2rem)] gap-4 rounded-2xl bg-card p-6 outline-none",
         className,
       )}
     >
